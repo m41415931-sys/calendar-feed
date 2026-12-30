@@ -1,0 +1,17 @@
+name: calendar
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Get the calendar and send it to the bot
+        env:
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          FEED_KEY: ${{ secrets.FEED_KEY }}
+        run: |
+          curl -fsS --retry 1 --retry-delay 310 -o cal.json https://nfs.faireconomy.media/ff_calendar_thisweek.json
+          curl --fail-with-body -sS -X POST "${WORKER_URL%/}/ingest" -H "x-feed-key: $FEED_KEY" --data-binary @cal.json
